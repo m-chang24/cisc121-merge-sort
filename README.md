@@ -1,8 +1,9 @@
-# 🚌 Shuttle Stop Crowd Ranking with Merge Sort
+# Shuttle Stop Crowd Ranking with Merge Sort
 
 A Python + Gradio app that ranks campus shuttle stops from most to least crowded using **merge sort**, and shows every split, comparison and merge step by step so anyone can follow how the algorithm works.
 
-**Live app (Render):** RENDER_LINK_HERE
+**Live app (Render):** RENDER_LINK_HERE  
+**Course:** CISC 121, Queen's University
 
 ---
 
@@ -39,7 +40,7 @@ Each stop is a bar whose height is its crowd count.
 | Purple | The **second half** of the group being split or merged |
 | Yellow outline | The two front stops **being compared** right now |
 | Green | Stops already **merged** into sorted order |
-| Gold ★ | At the end, the **most crowded** stop, which gets the extra shuttle |
+| Gold | At the end, the **most crowded** stop, which gets the extra shuttle |
 
 A label (SPLIT, COMPARE, COPY REST, MERGED or DONE), the step number, the level of splitting and the number of comparisons so far are shown under the bars. A caption explains each step in plain words, for example:
 > *Compare Stauffer Library (62) with West Campus (70): 70 is bigger, so West Campus goes next.*
@@ -59,10 +60,10 @@ A label (SPLIT, COMPARE, COPY REST, MERGED or DONE), the step number, the level 
 | ![Done](screenshots/04_done.png) | ![Guess mode](screenshots/06_guess_answered.png) |
 
 **Features:**
-- Type your own stops, or click **🎲 Random example** for a new random list (the app never depends on one hard-coded example).
-- **▶ Play / ⏸ Pause** animates the sort, with a speed slider. **⏮ Start**, **◀ Back**, **Next ▶**, **End ⏭** and a step slider let you move through it at your own pace.
-- **🎯 Guess mode** turns the simulation into a game: at every comparison you predict which stop goes next, and the app keeps your score.
-- The final result explains itself: which stop gets the extra shuttle, how ties were handled, and how many comparisons merge sort used compared with its n × ⌈log₂ n⌉ limit.
+- The user can type their own stops, or click **Random example** to generate a new random list (the app never depends on one hard-coded example).
+- **Play / Pause** animates the sort at an adjustable speed. **Start**, **Back**, **Next**, **End** and a step slider let the user move through it at their own pace.
+- **Guess mode** turns the simulation into a game: at every comparison, the user predicts which stop goes next and the app keeps score.
+- The final result is explained in plain language: which stop gets the extra shuttle, how ties were handled, and how many comparisons merge sort used compared with its n × ⌈log₂ n⌉ upper bound.
 
 ---
 
@@ -96,7 +97,7 @@ The task is broken into seven smaller parts:
 - The recursion call stack itself; the user only sees its effect (groups splitting and merging).
 - The Python code and how the input text is parsed.
 
-### Algorithm Design (input → processing → output)
+### Algorithm Design (Input → Processing → Output)
 - **Input (GUI):** a text box where the user types stops, one per line (`Library: 62`), or a **Random example** button that fills it in. A **Rank stops** button starts the sort.
 - **Processing:**
   1. The input is validated. If anything is wrong, an error message explains exactly which line and what to fix, and nothing is sorted.
@@ -108,29 +109,11 @@ The task is broken into seven smaller parts:
   - At the end: the full ranked table, the comparison count, and a sentence like *"Send the extra shuttle to West Campus (70 people waiting)."*
 
 ### Flowchart
-```mermaid
-flowchart TD
-    A["User types stops or clicks Random example"] --> B["User clicks Rank stops"]
-    B --> C{"Is the input valid?"}
-    C -- No --> D["Show an error message explaining what to fix"]
-    D --> A
-    C -- Yes --> E["Convert text to a list of (stop_name, crowd_count) tuples"]
-    E --> F["merge_sort(group)"]
-    F --> G{"Does the group have 1 stop?"}
-    G -- Yes --> H["Return it: already sorted"]
-    G -- No --> I["Split into first and second halves (record step)"]
-    I --> J["merge_sort the first half, then the second half"]
-    J --> K["Merge: compare the front stops, the bigger crowd goes next (record each comparison)"]
-    K --> L["Copy the rest of the non-empty half, then return the merged, sorted group (record step)"]
-    H --> M["All steps recorded"]
-    L --> M
-    M --> N["Show the steps: Back / Next / Play, or Guess mode"]
-    N --> O["Show the final ranking and which stop gets the extra shuttle"]
-```
+![Flowchart](screenshots/flowchart.png)
 
 ---
 
-## Steps to Run (local)
+## Steps to Run (Local)
 You need Python 3.10 or newer.
 
 ```bash
@@ -166,7 +149,7 @@ How it is deployed (Render → New → Web Service, connected to this GitHub rep
 
 ## Testing
 
-### Automated tests (44 tests, all passing)
+### Automated Tests (44 tests, all passing)
 `tests/test_merge_sort.py` and `tests/test_stops_input.py` check the algorithm and the input handling. Python's built-in `sorted()` is used **only in the tests**, to check that merge sort's answers are correct.
 
 ```text
@@ -184,25 +167,25 @@ What the automated tests cover:
 - **No built-in sorting:** a test reads `merge_sort.py` and fails if it ever calls `sorted()`, `.sort()`, `min()` or `max()`.
 - **Input checks:** every invalid input below gives the right error message, and the message names the line to fix.
 
-### Manual tests in the app (expected vs actual)
+### Manual Tests in the App (Expected vs. Actual)
 
 | # | Input | Expected | Actual | Screenshot |
 |---|---|---|---|---|
-| 1 | Sample list of 8 stops | Ranked from 70 down to 9; extra shuttle to West Campus; ties (Stauffer Library and ARC, both 62) kept in typed order | ✅ As expected, 17 comparisons | [04](screenshots/04_done.png) |
-| 2 | Guess mode, first comparison: Stauffer Library (62) vs Union St (45) | Guessing Stauffer Library is correct and the score updates | ✅ "Correct!", score 1 / 1 | [06](screenshots/06_guess_answered.png) |
-| 3 | `Union St: lots` | Error: not a number | ✅ "Line 2: 'lots' is not a number…" | [07](screenshots/07_error_not_a_number.png) |
-| 4 | `Library` and `library` | Error: duplicate stop | ✅ "Line 3: 'library' is entered more than once…" | [08](screenshots/08_error_duplicate.png) |
-| 5 | Empty box | Error: input is empty, with an example | ✅ As expected | [09](screenshots/09_error_empty.png) |
-| 6 | `Library: -5` | Error: negative count | ✅ "the crowd count can't be negative" | [10](screenshots/10_error_negative.png) |
-| 7 | `Library: 4.5` | Error: not a whole number | ✅ As expected | [11](screenshots/11_error_decimal.png) |
-| 8 | `Library 62` (no colon) | Error: needs a colon | ✅ As expected | [12](screenshots/12_error_missing_colon.png) |
-| 9 | 21 stops | Error: 20 or fewer | ✅ As expected | [13](screenshots/13_error_too_many.png) |
-| 10 | One stop | Already sorted; 0 comparisons; that stop gets the shuttle | ✅ As expected | [14](screenshots/14_edge_one_stop.png) |
-| 11 | Four stops all at 30 | Order unchanged (stable); note explains the tie | ✅ As expected, 4 comparisons | [15](screenshots/15_edge_all_tied.png) |
-| 12 | All counts 0 | "Nobody is waiting… no extra shuttle is needed" | ✅ As expected | [16](screenshots/16_edge_all_zero.png) |
-| 13 | Already sorted (90, 70, 50, 30, 10) | Order unchanged | ✅ As expected | [17](screenshots/17_edge_already_sorted.png) |
-| 14 | Reversed (10, 30, 50, 70, 90) | Fully reversed to 90 … 10 | ✅ As expected | [18](screenshots/18_edge_reversed.png) |
-| 15 | ▶ Play | Steps advance automatically; Pause stops; stops at the last step | ✅ As expected | [demo.gif](screenshots/demo.gif) |
+| 1 | Sample list of 8 stops | Ranked from 70 down to 9; extra shuttle to West Campus; ties (Stauffer Library and ARC, both 62) kept in typed order | Pass, 17 comparisons | [04](screenshots/04_done.png) |
+| 2 | Guess mode, first comparison: Stauffer Library (62) vs Union St (45) | Guessing Stauffer Library is correct and the score updates | Pass: "Correct!" shown, score 1 / 1 | [06](screenshots/06_guess_answered.png) |
+| 3 | `Union St: lots` | Error: not a number | Pass: "Line 2: 'lots' is not a number…" | [07](screenshots/07_error_not_a_number.png) |
+| 4 | `Library` and `library` | Error: duplicate stop | Pass: "Line 3: 'library' is entered more than once…" | [08](screenshots/08_error_duplicate.png) |
+| 5 | Empty box | Error: input is empty, with an example | Pass | [09](screenshots/09_error_empty.png) |
+| 6 | `Library: -5` | Error: negative count | Pass: "the crowd count can't be negative" | [10](screenshots/10_error_negative.png) |
+| 7 | `Library: 4.5` | Error: not a whole number | Pass | [11](screenshots/11_error_decimal.png) |
+| 8 | `Library 62` (no colon) | Error: needs a colon | Pass | [12](screenshots/12_error_missing_colon.png) |
+| 9 | 21 stops | Error: 20 or fewer | Pass | [13](screenshots/13_error_too_many.png) |
+| 10 | One stop | Already sorted; 0 comparisons; that stop gets the shuttle | Pass | [14](screenshots/14_edge_one_stop.png) |
+| 11 | Four stops all at 30 | Order unchanged (stable); note explains the tie | Pass, 4 comparisons | [15](screenshots/15_edge_all_tied.png) |
+| 12 | All counts 0 | "Nobody is waiting… no extra shuttle is needed" | Pass | [16](screenshots/16_edge_all_zero.png) |
+| 13 | Already sorted (90, 70, 50, 30, 10) | Order unchanged | Pass | [17](screenshots/17_edge_already_sorted.png) |
+| 14 | Reversed (10, 30, 50, 70, 90) | Fully reversed to 90 … 10 | Pass | [18](screenshots/18_edge_reversed.png) |
+| 15 | Play button | Steps advance automatically; Pause stops; stops at the last step | Pass | [demo.gif](screenshots/demo.gif) |
 
 ---
 
@@ -229,4 +212,4 @@ No data files are needed: users type their own stops, or the app generates rando
 - [Gradio documentation](https://www.gradio.app/docs) for the interface components.
 - [Render documentation](https://render.com/docs) for deploying a Python web service.
 
-**AI use (Level 4):** I used Claude (Anthropic) to help plan the project, write and comment the code, write the tests and draft this README. I reviewed every file, ran the app and the tests myself, and can explain how each part of the code works.
+**AI use (Level 4):** Claude (Anthropic) was used to help plan the project, write and comment the code, write the tests and draft this README. I reviewed every file, ran the app and the tests myself, and can explain how each part of the code works.
