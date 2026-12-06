@@ -25,14 +25,14 @@ def merge_sort(stops, steps=None):
     stats = {"comparisons": 0}  # a dict so the helper functions can update it
 
     _record(steps, "start", work, stats,
-            caption=f"Starting list: {len(work)} stop(s) in the order you entered them.")
+            caption=f"Starting list: {_count(len(work), 'stop')} in the order you entered them.")
 
     if len(work) > 1:
         _merge_sort(work, 0, len(work) - 1, 1, steps, stats)
 
     _record(steps, "done", work, stats,
-            caption=f"Done! All {len(work)} stop(s) are ranked from most to least crowded "
-                    f"after {stats['comparisons']} comparison(s).")
+            caption=f"Done. {_count(len(work), 'stop')} ranked from most to least crowded "
+                    f"after {_count(stats['comparisons'], 'comparison')}.")
     return work, stats["comparisons"]
 
 
@@ -184,6 +184,11 @@ def _record(steps, kind, work, stats, caption, lo=None, mid=None, hi=None,
         "comparisons": stats["comparisons"],
         "level": level,
     })
+
+
+def _count(n, word):
+    """_count(1, 'stop') -> '1 stop'; _count(3, 'stop') -> '3 stops'."""
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
 def _names(group):

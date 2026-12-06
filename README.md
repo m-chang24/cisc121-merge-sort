@@ -42,7 +42,7 @@ Each stop is a bar whose height is its crowd count.
 | Green | Stops already **merged** into sorted order |
 | Gold | At the end, the **most crowded** stop, which gets the extra shuttle |
 
-A label (SPLIT, COMPARE, COPY REST, MERGED or DONE), the step number, the level of splitting and the number of comparisons so far are shown under the bars. A caption explains each step in plain words, for example:
+Above the bars, a tag (Split, Compare, Copy the rest, Merged or Done), the step number, the level of splitting and the number of comparisons so far are shown. A caption explains each step in plain words, for example:
 > *Compare Stauffer Library (62) with West Campus (70): 70 is bigger, so West Campus goes next.*
 
 ---
@@ -106,10 +106,10 @@ The task is broken into seven smaller parts:
 - **Output (GUI):**
   - The bar chart and caption for the current step, with **Start**, **Back**, **Next**, **End** and **Play/Pause** controls.
   - An optional **Guess mode**, where the user predicts which stop goes next before each comparison is revealed.
-  - At the end: the full ranked table, the comparison count, and a sentence like *"Send the extra shuttle to West Campus (70 people waiting)."*
+  - At the end: the full ranking, the comparison count, and a sentence like *"Send the extra shuttle to West Campus (70 people waiting)."*
 
 ### Flowchart
-![Flowchart](screenshots/flowchart.png)
+![Flowchart of the app: input, validation, merge sort's split and merge steps, and output](screenshots/flowchart.png)
 
 ---
 
@@ -191,7 +191,7 @@ What the automated tests cover:
 
 ## Project Structure
 ```
-app.py              Gradio interface: input, simulation, controls, guess mode, results
+app.py              Gradio interface: three guided steps (input, simulation, result), controls, guess mode
 merge_sort.py       Merge sort written by hand, plus step recording for the simulation
 stops_input.py      Reads and validates the input; random examples; the recommendation sentence
 requirements.txt    Python packages needed (Gradio)
