@@ -46,8 +46,8 @@ def _merge_sort(work, lo, hi, level, steps, stats):
     mid = (lo + hi) // 2
 
     _record(steps, "split", work, stats, lo=lo, mid=mid, hi=hi, level=level,
-            caption=f"Level {level}: split this group into {_names(work[lo:mid + 1])} "
-                    f"and {_names(work[mid + 1:hi + 1])}.")
+            caption=f"Level {level}: split this group of {_count(hi - lo + 1, 'stop')} into a "
+                    f"first half of {mid - lo + 1} and a second half of {hi - mid}.")
 
     # Recursion: sort each half on its own...
     _merge_sort(work, lo, mid, level + 1, steps, stats)
@@ -103,8 +103,9 @@ def _merge(work, lo, mid, hi, level, steps, stats):
         empty_half = "second" if i < len(first) else "first"
         _record(steps, "copy", work, stats, lo=lo, mid=mid, hi=hi, level=level,
                 merging=(k, first[i:], second[j:]),
-                caption=f"The {empty_half} half is empty, so the rest "
-                        f"{_names(leftover)} is copied over in order. No comparisons needed.")
+                caption=f"The {empty_half} half is empty, so the other half's remaining "
+                        f"{_count(len(leftover), 'stop')} {'is' if len(leftover) == 1 else 'are'} "
+                        f"copied over in order. No comparison needed.")
     while i < len(first):
         work[k] = first[i]
         i += 1
@@ -115,7 +116,8 @@ def _merge(work, lo, mid, hi, level, steps, stats):
         k += 1
 
     _record(steps, "merged", work, stats, lo=lo, mid=mid, hi=hi, level=level,
-            caption=f"Merged: {_names(work[lo:hi + 1])} is now one sorted group.")
+            caption=f"Merged {_count(hi - lo + 1, 'stop')} into one group, now in order "
+                    f"from most to least crowded.")
 
 
 # ---------------------------------------------------------------------------
@@ -189,8 +191,3 @@ def _record(steps, kind, work, stats, caption, lo=None, mid=None, hi=None,
 def _count(n, word):
     """_count(1, 'stop') -> '1 stop'; _count(3, 'stop') -> '3 stops'."""
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
-def _names(group):
-    """Turn [("Library", 62), ("ARC", 40)] into the text '[Library 62, ARC 40]'."""
-    return "[" + ", ".join(f"{name} {count}" for name, count in group) + "]"

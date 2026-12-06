@@ -73,10 +73,13 @@ def draw_step(steps, idx, guess_on, guesses):
             role = "merged"  # nobody waiting anywhere: no gold winner
         height = max(3, round(200 * count / biggest))   # tallest bar is 200px
         compared = " is-compared" if position in step["outline"] else ""
+        # data-name / data-h / data-bg let the page script animate each bar
+        # from where it was on the last step to where it is now.
         bars.append(
-            f"<div class='bar-col' title='{html.escape(name)}: {count}'>"
+            f"<div class='bar-col' data-name='{html.escape(name)}' title='{html.escape(name)}: {count}'>"
             f"<div class='bar-area'><span class='bar-count'>{count}</span>"
-            f"<div class='bar{compared}' style='height:{height}px;background:{COLOURS[role]}'></div></div>"
+            f"<div class='bar{compared}' data-h='{height}' data-bg='{COLOURS[role]}' "
+            f"style='height:{height}px;background:{COLOURS[role]}'></div></div>"
             f"<span class='bar-name'>{html.escape(name)}</span>"
             f"</div>"
         )
@@ -328,8 +331,9 @@ footer {{ display: none !important; }}
 .tag-split {{ background: #2F6FED; }} .tag-compare {{ background: #A87900; }}
 .tag-copy {{ background: #8B5CF6; }} .tag-merged {{ background: #12A150; }} .tag-done {{ background: var(--ink); }}
 .viz-meta {{ color: var(--muted); font-size: 0.9rem; }}
+/* Fixed space for three lines, so the bars and buttons never move between steps */
 .viz-caption {{ font-size: 1.12rem; line-height: 1.5; color: var(--ink); margin: 10px 0 18px;
-  min-height: 3em; max-width: 70ch; }}
+  min-height: 4.5em; max-width: 70ch; }}
 .verdict {{ font-weight: 700; }} .verdict.right {{ color: #12A150; }} .verdict.wrong {{ color: #C62828; }}
 .bars {{ display: flex; gap: 0; overflow-x: auto; padding: 6px 2px 4px; margin-bottom: 14px; }}
 .bar-col {{ flex: 1 1 0; min-width: 34px; max-width: 64px; display: flex; flex-direction: column; }}
@@ -391,11 +395,81 @@ HEAD = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script>
+  // Always show the light theme (the design is built for it).
   const url = new URL(window.location);
   if (url.searchParams.get('__theme') !== 'light') {
     url.searchParams.set('__theme', 'light');
     window.location.replace(url.href);
   }
+
+  // Animate the bars between steps: each stop slides from its old position to its
+  // new one, and its height and colour change smoothly instead of jumping.
+  (function () {
+    const DURATION = 380;                     // milliseconds
+    const last = new Map();                   // stop name -> {left, h, bg} on the last step
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function remember(bars) {
+      last.clear();
+      bars.querySelectorAll('.bar-col').forEach(col => {
+        const bar = col.querySelector('.bar');
+        last.set(col.dataset.name, {left: col.offsetLeft, h: bar.dataset.h, bg: bar.dataset.bg});
+      });
+    }
+
+    function animate(bars) {
+      const cols = [...bars.querySelectorAll('.bar-col')];
+      if (!reduceMotion) {
+        // 1. Put every bar back where it was on the last step, with no transition.
+        cols.forEach(col => {
+          const before = last.get(col.dataset.name);
+          if (!before) return;
+          const bar = col.querySelector('.bar');
+          col.style.transition = 'none';
+          col.style.transform = 'translateX(' + (before.left - col.offsetLeft) + 'px)';
+          bar.style.transition = 'none';
+          bar.style.height = before.h + 'px';
+          bar.style.background = before.bg;
+        });
+        bars.getBoundingClientRect();         // make the browser apply step 1 first
+        // 2. Let every bar move to its new place.
+        cols.forEach(col => {
+          const bar = col.querySelector('.bar');
+          col.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.2,.7,.2,1)';
+          col.style.transform = '';
+          bar.style.transition = 'height ' + DURATION + 'ms ease, background-color ' + DURATION + 'ms ease';
+          bar.style.height = bar.dataset.h + 'px';
+          bar.style.background = bar.dataset.bg;
+        });
+      }
+      remember(bars);
+    }
+
+    // Gradio may replace the bars or update them in place, so watch for any change,
+    // then check once per frame whether the picture is different from the last one.
+    let lastSignature = '';
+    let queued = false;
+    function check() {
+      queued = false;
+      const bars = document.querySelector('.bars');
+      if (!bars) return;
+      const signature = [...bars.querySelectorAll('.bar-col')].map(col => {
+        const bar = col.querySelector('.bar');
+        return col.dataset.name + ':' + bar.dataset.h + ':' + bar.dataset.bg;
+      }).join('|');
+      if (signature === lastSignature) return;
+      lastSignature = signature;
+      animate(bars);
+    }
+    function watch() {
+      new MutationObserver(() => {
+        if (!queued) { queued = true; requestAnimationFrame(check); }
+      }).observe(document.body, {childList: true, subtree: true, characterData: true,
+                                 attributes: true, attributeFilter: ['data-name', 'data-h', 'data-bg', 'class']});
+      window.__barAnimation = true;
+    }
+    if (document.body) watch(); else window.addEventListener('DOMContentLoaded', watch);
+  })();
 </script>
 """
 

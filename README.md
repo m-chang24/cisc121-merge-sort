@@ -62,6 +62,7 @@ Above the bars, a tag (Split, Compare, Copy the rest, Merged or Done), the step 
 **Features:**
 - The user can type their own stops, or click **Random example** to generate a new random list (the app never depends on one hard-coded example).
 - **Play / Pause** animates the sort at an adjustable speed. **Start**, **Back**, **Next**, **End** and a step slider let the user move through it at their own pace.
+- Between steps, each bar slides to its new position and changes colour smoothly, so the user can see exactly which stop moved.
 - **Guess mode** turns the simulation into a game: at every comparison, the user predicts which stop goes next and the app keeps score.
 - The final result is explained in plain language: which stop gets the extra shuttle, how ties were handled, and how many comparisons merge sort used compared with its n × ⌈log₂ n⌉ upper bound.
 
