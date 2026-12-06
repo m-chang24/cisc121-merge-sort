@@ -294,8 +294,11 @@ INK, MUTED, LINE = "#1C2430", "#5B6573", "#E3E6EB"
 
 CSS = f"""
 :root {{ --ink:{INK}; --muted:{MUTED}; --line:{LINE}; }}
-.gradio-container {{ max-width: 920px !important; margin: 0 auto !important;
+.gradio-container {{ width: 100% !important; max-width: 920px !important; margin: 0 auto !important;
   background: #F7F8FA; font-variant-numeric: tabular-nums; }}
+/* Keep the page a fixed width, so it never shrinks or grows with the caption text */
+.gradio-container > .main, .gradio-container > .main > .wrap, .gradio-container main.contain,
+.stop, .stop > .block {{ width: 100% !important; }}
 body {{ background: #F7F8FA; }}
 footer {{ display: none !important; }}
 
@@ -306,7 +309,7 @@ footer {{ display: none !important; }}
   max-width: 62ch; }}
 
 /* The route line: each step sits on a vertical line with a numbered stop marker */
-.stop {{ position: relative; padding: 0 0 36px 58px !important; gap: 14px !important; }}
+.stop {{ position: relative; box-sizing: border-box; padding: 0 0 36px 58px !important; gap: 14px !important; }}
 .stop::before {{ content: ""; position: absolute; left: 17px; top: 40px; bottom: 0;
   width: 4px; background: var(--ink); border-radius: 2px; }}
 .stop.last::before {{ display: none; }}
